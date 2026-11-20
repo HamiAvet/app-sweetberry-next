@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
+// Import icons from lucide-react
 import { Heart } from "lucide-react";
 
 // Import custom types
@@ -131,7 +132,7 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
                             language === "ru" ? "Войти" :
                             "Login"}
                         </Link>
-                        <p className={`flex items-center justify-between gap-2 px-4 text-sm leading-snug text-[#8e8c8c] xs:text-base transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100" : "opacity-0"}`} style={{ transitionDelay: isMenuOpen ? "200ms" : "0ms" }}>
+                        <p className={`lmd:hidden flex items-center justify-between gap-2 px-4 text-sm leading-snug text-[#8e8c8c] xs:text-base transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100" : "opacity-0"}`} style={{ transitionDelay: isMenuOpen ? "200ms" : "0ms" }}>
                             {language === "fr" ? "La douceur à chaque instant" :
                             language === "es" ? "La dulzura en cada momento" :
                             language === "de" ? "Die Süße in jedem Moment" :
