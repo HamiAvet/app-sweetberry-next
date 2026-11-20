@@ -1,3 +1,7 @@
+/**
+ * Error types definition for the application components
+**/
+
 // Define the structure of registration errors for form validation
 export type RegistrationErrors = {
     usernameError: string;

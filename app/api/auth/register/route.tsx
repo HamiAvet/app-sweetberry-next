@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     try {
         // Parse the incoming JSON data from the request body
         const data = await request.json();
-        
+
         // Initialize an error object to store validation errors for each field
         const errors = {
             usernameError: "",
@@ -192,14 +192,14 @@ export async function POST(request: Request) {
             // If the error is not related to the primary key constraint, return a generic database error
             if (!result.message.includes("users_pkey")) {
                 // Return a generic database error if the error is not related to the primary key constraint
-                return NextResponse.json({ message: "Registration failed", errors: { aggregateError: "Database error" } }, { status: 500 });
+                return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 500 });
             }
         }
 
         // Return a generic error response if all attempts to register the user fail due to inability to generate a unique user ID
-        return NextResponse.json({ message: "Registration failed", errors: { aggregateError: "Unable to generate a unique user ID" } }, { status: 500 });
+        return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 500 });
     } catch (error) {
         // Return a 500 response if an unexpected error occurs during registration
-        return NextResponse.json({ message: "Registration failed", errors: { aggregateError: String(error) } }, { status: 500 });
+        return NextResponse.json({ message: "Registration failed", error }, { status: 500 });
     }
 }

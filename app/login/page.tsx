@@ -21,6 +21,9 @@ export default function Login() {
     // Get the current language from the custom hook
     const language = useLanguage();
 
+    // State to track whether the menu is open or closed
+    const [isNavbarMenuOpen, setIsNavbarMenuOpen] = useState(false);
+
     // State for handling hover effects on links and buttons
     const [isLinkHovering, setIsLinkHovering] = useState(false);
     const [isButtonHovering, setIsButtonHovering] = useState(false);
@@ -33,8 +36,10 @@ export default function Login() {
         usernameError: "",
         passwordError: ""
     });
-
+    
+    // Handler for form submission
     const handleFormSubmit = async (event: React.SubmitEvent) => {
+        // Prevent the default form submission behavior
         event.preventDefault();
 
         // Reset errors before submitting the form
@@ -45,6 +50,9 @@ export default function Login() {
 
         // Get form data
         const formData = new FormData(event.currentTarget as HTMLFormElement);
+
+        // Append the user's language preference to the form data
+        formData.append('language', language || 'en');
         
         // Convert form data to JSON
         const data = Object.fromEntries(formData);
@@ -61,13 +69,29 @@ export default function Login() {
             body: JSONData
         });
 
+        // Parse the JSON response from the server
         const result = await response.json();
+
+        // Check if the login was successful based on the response status
+        if (response.status === 200 || response.ok) {
+            // Handle successful login
+            console.log("Login successful");
+        } else {
+            // Handle failed login
+            if (result.error) {
+                // Set the form errors based on the server response
+                setErrors({
+                    usernameError: result.error.usernameError || "",
+                    passwordError: result.error.passwordError || ""
+                });
+            }
+        }
     };
 
     // Render the login page UI
     return (
         <div>
-            <Navbar />
+            <Navbar isMenuOpen={isNavbarMenuOpen} menuToggleCallback={(isMenuOpen) => setIsNavbarMenuOpen(isMenuOpen)} />
             <main className="flex flex-col min-h-screen items-center justify-start bg-[#FCE9EA]">
                 <header className="flex flex-col-reverse items-center justify-center gap-8 w-full md:flex-row md:items-stretch md:gap-0">
                     <div className="flex flex-col items-center justify-center gap-4 w-full min-w-0 md:w-[45%] px-4 pt-0 pb-8 md:pt-28 md:min-h-screen">
@@ -121,18 +145,26 @@ export default function Login() {
                                                 name="username"
                                                 type="text"
                                                 autoComplete="username"
-                                                required
                                                 placeholder={language === "fr" ? "Nom d'utilisateur" :
                                                 language === "es" ? "Nombre de usuario" :
                                                 language === "de" ? "Benutzername" :
                                                 language === "it" ? "Nome utente" :
                                                 language === "ru" ? "Имя пользователя" :
                                                 "Username"}
+                                                onInput={() => setErrors(prev => ({ ...prev, usernameError: '' }))}
                                                 className="bg-[#FEF5F5] block w-full rounded-lg border-2 border-[#D64C5A55] py-2 pl-10 pr-6 focus:border-[#d64c5aa1] focus:outline-none transition duration-200"
+                                                    
+                                                /* Default value for testing purposes */
+                                                defaultValue="TestUser"
                                             />
                                         </div>
+                                        {errors.usernameError && (
+                                        <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
+                                                <CircleAlert size={16} />
+                                                {errors.usernameError}
+                                            </p>
+                                        )}
                                     </div>
-                                    {/* ADD THE ERROR MESSAGE HERE */}
                                     
                                     
                                     <div className="mb-4">
@@ -153,16 +185,19 @@ export default function Login() {
                                             <input
                                                 id="password"
                                                 name="password"
-                                                type={isPasswordVisible ? "text" : "password"}
                                                 autoComplete="current-password"
-                                                required
+                                                type={isPasswordVisible ? "text" : "password"}
                                                 placeholder={language === "fr" ? "Mot de passe" :
                                                 language === "es" ? "Contraseña" :
                                                 language === "de" ? "Passwort" :
                                                 language === "it" ? "Password" :
                                                 language === "ru" ? "Пароль" :
                                                 "Password"}
+                                                onInput={() => setErrors(prev => ({ ...prev, passwordError: "" }))}
                                                 className="bg-[#FEF5F5] block w-full rounded-lg border-2 border-[#D64C5A55] py-2 pl-10 pr-12 focus:border-[#d64c5aa1] focus:outline-none transition duration-300 ease-in-out"
+                                            
+                                                /* Default value for testing purposes */
+                                                defaultValue="TestPassword-123"
                                             />
                                             {!isPasswordVisible ? (
                                                 <Eye
@@ -180,8 +215,14 @@ export default function Login() {
                                                 />
                                             )}
                                         </div>
-                                        {/* ADD THE ERROR MESSAGE HERE */}
+                                        {errors.passwordError && (
+                                            <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
+                                                <CircleAlert size={16} />
+                                                {errors.passwordError}
+                                            </p>
+                                        )}
                                     </div>
+
                                     <div className="flex items-center justify-end mb-4">
                                         <div className="relative text-sm" onMouseEnter={() => setIsLinkHovering(true)} onMouseLeave={() => setIsLinkHovering(false)}>
                                             <a href="#" className="font-medium text-[#D64C5A]">

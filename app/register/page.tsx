@@ -20,6 +20,9 @@ export default function Register() {
     // Get the current language from the custom hook
     const language = useLanguage();
 
+    // State to track whether the menu is open or closed
+    const [isNavbarMenuOpen, setIsNavbarMenuOpen] = useState(false);
+
     // State for handling hover effects on links and buttons
     const [isLink1Hovering, setIsLink1Hovering] = useState(false);
     const [isLink2Hovering, setIsLink2Hovering] = useState(false);
@@ -118,7 +121,8 @@ export default function Register() {
     // Render the registration page UI
     return (
         <div>
-            <Navbar />
+            <Navbar isMenuOpen={isNavbarMenuOpen} menuToggleCallback={(isMenuOpen) => setIsNavbarMenuOpen(isMenuOpen)} />
+            <div onClick={() => setIsNavbarMenuOpen(false)} className={`fixed inset-0 z-9 bg-[rgba(0,0,0,0.5)] ${isNavbarMenuOpen ? "block" : "hidden"}`}></div>
             <main className="flex flex-col min-h-screen items-center justify-start bg-[#FCE9EA]">
                 <header className="flex flex-col-reverse items-center justify-center gap-8 w-full md:flex-row md:items-stretch md:gap-0">
                     <div className="flex flex-col items-center justify-center gap-4 w-full min-w-0 md:w-[45%] px-4 pt-0 pb-8 md:pt-28 md:min-h-screen">
@@ -308,6 +312,7 @@ export default function Register() {
 
                                                 placeholder={language === "fr" ? "Confirmer votre mot de passe" :
                                                 language === "es" ? "Confirmar contraseña" :
+                                                language === "de" ? "Passwort bestätigen" :
                                                 language === "it" ? "Conferma password" :
                                                 language === "ru" ? "Подтвердите пароль" :
                                                 "Confirm Password"}
