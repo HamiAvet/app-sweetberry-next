@@ -62,22 +62,7 @@ export async function decodeUserSession(jwt: string) {
     }
 }
 
-/* Test function to verify user session encoding and decoding
-async function verifyUserSession() {
-    const userId = "1";
-    const valideJwtToken = await encodeUserSession(userId);
-    const invalidJwtToken = await encodeUserSession("jfd2hrk");
-
-    const user = await decodeUserSession(`${valideJwtToken}`);
-    console.log(user, userId === user);
-}
-
-verifyUserSession().then(() => {
-    console.log("User session verified successfully");
-}).catch((error) => {
-    console.error("Error verifying user session:", error);
-});*/
-
+// Function to set the user session by storing a JWT in a cookie
 export async function setUserSession(userId: User["userId"]) {
     // Attempt to set the user session by encoding the user ID into a JWT and storing it in a cookie
     try {
@@ -96,6 +81,7 @@ export async function setUserSession(userId: User["userId"]) {
     }
 }
 
+// Function to get the user session from the cookie store
 export async function getUserSession() {
     // Attempt to retrieve the user session from the cookie store
     try {
@@ -119,6 +105,39 @@ export async function getUserSession() {
     } catch (error) {
         // Log the error and return it to the caller
         console.error("Error getting user session:", error);
+        return error;
+    }
+}
+
+// Function to verify if a valid user session exists
+export async function verifyUserSession() {
+    // Attempt to verify the user session by checking if a valid session exists
+    try {
+        // Get the current user session
+        const session = await getUserSession();
+
+        // If there is no session, return false
+        if (!session) return false;
+
+        // If there is a session, return true
+        return true;
+    } catch (error) {
+        // If an error occurs during verification, log it and return false
+        console.error("Error verifying user session:", error);
+        return false;
+    }
+}
+
+export async function endUserSession() {
+    // Attempt to end the user session by removing the session cookie
+    try {
+        // Get the cookie store
+        const cookieStore = await cookies();
+        // Delete the sessionId cookie
+        cookieStore.delete('sessionId');
+    } catch (error) {
+        // Log the error and return it to the caller
+        console.error("Error ending user session:", error);
         return error;
     }
 }
