@@ -3,6 +3,9 @@
 // React imports components
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect } from "react";
+
+// Import the current pathname from Next.js navigation
 import { usePathname } from "next/navigation";
 
 // Import icons from lucide-react
@@ -29,7 +32,7 @@ return (
                 relative cursor-pointer
                 lmd:text-xl text-4xl
 
-                transition-all duration-700 ease-out
+                transition-[opacity,transform] duration-700 ease-out
 
                 ${isMenuOpen
                     ? "opacity-100 translate-y-0"
@@ -62,10 +65,55 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
     const language = useLanguage();
 
     // Get the current pathname to determine active link
-    //const pathname = usePathname();
+    const currentPathname = usePathname();
+
+    // Verify if there is an active user session
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    // Effect to check the user's session status on component mount
+    useEffect(() => {
+        // Fetch the session status from the sessionProvider API
+        const fetchSessionStatus = async () => {
+            // Fetch the session status from the API and update the state accordingly
+            try {
+                // Make a request to the sessionProvider API to check if the user is logged in
+                const response = await fetch("/api/sessionProvider");
+
+                // Parse the response as JSON to extract the session status
+                const data = await response.json();
+
+                // Update the state with the session status
+                setIsLoggedIn(data.isLoggedIn);
+            } catch (error) {
+                // Log any errors encountered while fetching the session status
+                console.error(error);
+            }
+        };
+
+        // Call the function to fetch the session status immediately after defining it
+        fetchSessionStatus();
+    }, []);
 
     // Function to toggle the menu open/closed
     const handleMenuToggle = () => menuToggleCallback?.(!isMenuOpen);
+
+    // Function to handle user logout
+    const handleLogout = async () => {
+        // Attempt to log out the user by calling the logout API
+        try {
+            // Make a request to the logout API to end the user session
+            const response = await fetch("/api/auth/logout", { method: "POST" });
+
+            // Check if the logout was successful and update the state accordingly
+            if (response.status === 200) {
+                // Successfully logged out, update the state to reflect the user is no longer logged in
+                setIsLoggedIn(false);
+            }
+        } catch (error) {
+            // Log any errors encountered while attempting to log out the user
+            console.error(error);
+        }
+    };
     
 
     // Render the navigation bar
@@ -79,8 +127,8 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
                     </h1>
                 </a>
 
-                <div className={`absolute lmd:static flex items-center justify-center lmd:w-auto w-full lmd:h-auto  left-0 top-22 lmd:overflow-visible overflow-hidden bg-[#FBE5E4] lmd:bg-transparent transition-all duration-300 ease-in-out ${isMenuOpen ? "h-[calc(100dvh-5.75rem)]" : "h-0"}`}>
-                    <ul className={`flex flex-col lmd:flex-row items-center justify-center gap-10 lmd:gap-8 lmd:min-h-0 min-h-[calc(100vh-7rem)] w-full lmd:w-auto py-12 lmd:py-0 text-[#0B0001] font-cormorant-garamond font-medium text-lg transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100" : "opacity-0"}`} 
+                <div className={`absolute lmd:static flex items-center justify-center lmd:w-auto w-full lmd:h-auto  left-0 top-22 lmd:overflow-visible  bg-[#FBE5E4] lmd:bg-transparent lmd:opacity-100 transition-height duration-300 ease-in-out ${isMenuOpen ? "h-[calc(100dvh-5.75rem)]" : "h-0"}`}>
+                    <ul className={`flex flex-col lmd:flex-row items-center justify-center gap-10 lmd:gap-8 lmd:min-h-0 min-h-[calc(100vh-7rem)] w-full lmd:w-auto py-12 lmd:py-0 text-[#0B0001] font-cormorant-garamond font-medium text-lg transition-all duration-700 ease-out lmd:opacity-100 ${isMenuOpen ? "opacity-100" : "opacity-0"}`} 
                         style={{ transitionDelay: isMenuOpen ? "200ms" : "0ms" }}>
                         <h3 className="lmd:hidden text-sm xs:text-lg xl:text-xl mb-4 font-dm-serif-display text-[#D64C5A] tracking-widest">
                             {language === "fr" ? "Découvrez notre univers" :
@@ -121,17 +169,43 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
                             language === "ru" ? "Контакт" :
                             "Contact"}
                         </NavbarLink>
-                        <Link href="/login"
-                            className={`lmd:hidden text-3xl text-center text-white font-bold bg-[#D64C5A] hover:bg-[#D73545] w-[90%] max-w-md py-6 mx-20 rounded-xl cursor-pointer transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
-                            style={{ transitionDelay: isMenuOpen ? "600ms" : "0ms" }}
-                        >{
-                            language === "fr" ? "Connexion" :
-                            language === "es" ? "Iniciar sesión" :
-                            language === "de" ? "Anmelden" :
-                            language === "it" ? "Accesso" :
-                            language === "ru" ? "Войти" :
-                            "Login"}
-                        </Link>
+                        {isLoggedIn === true ? (
+                            <button onClick={handleLogout}
+                                className={`lmd:hidden text-3xl text-center text-white font-bold bg-[#D64C5A] hover:bg-[#D73545] w-[90%] max-w-md py-6 mx-20 rounded-xl cursor-pointer transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+                                style={{ transitionDelay: isMenuOpen ? "600ms" : "0ms" }}
+                            >{
+                                language === "fr" ? "Se déconnecter" :
+                                language === "es" ? "Cerrar sesión" :
+                                language === "de" ? "Abmelden" :
+                                language === "it" ? "Disconnettersi" :
+                                language === "ru" ? "Выйти" :
+                                "Logout"}
+                            </button>
+                        ) : isLoggedIn === false && currentPathname !== "/login" ? (
+                            <Link href="/login" 
+                                className={`lmd:hidden text-3xl text-center text-white font-bold bg-[#D64C5A] hover:bg-[#D73545] w-[90%] max-w-md py-6 mx-20 rounded-xl cursor-pointer transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+                                style={{ transitionDelay: isMenuOpen ? "600ms" : "0ms" }}
+                            >{
+                                language === "fr" ? "Connexion" :
+                                language === "es" ? "Iniciar sesión" :
+                                language === "de" ? "Anmelden" :
+                                language === "it" ? "Accesso" :
+                                language === "ru" ? "Войти" :
+                                "Login"}
+                            </Link>
+                        ) : (
+                            <Link href="/register" 
+                                className={`lmd:hidden text-3xl text-center text-white font-bold bg-[#D64C5A] hover:bg-[#D73545] w-[90%] max-w-md py-6 mx-20 rounded-xl cursor-pointer transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+                                style={{ transitionDelay: isMenuOpen ? "600ms" : "0ms" }}
+                            >{
+                                language === "fr" ? "Inscription" :
+                                language === "es" ? "Registrarse" :
+                                language === "de" ? "Anmelden" :
+                                language === "it" ? "Iscrizione" :
+                                language === "ru" ? "Регистрация" :
+                                "Sign Up"}
+                            </Link>
+                        )}
                         <p className={`lmd:hidden flex items-center justify-between gap-2 px-4 text-sm leading-snug text-[#8e8c8c] xs:text-base transition-all duration-700 ease-out ${isMenuOpen ? "opacity-100" : "opacity-0"}`} style={{ transitionDelay: isMenuOpen ? "200ms" : "0ms" }}>
                             {language === "fr" ? "La douceur à chaque instant" :
                             language === "es" ? "La dulzura en cada momento" :
@@ -145,14 +219,35 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
                     
                 </div>
                 <div className="flex flex-row items-center space-x-4 gap-2 justify-end">
-                    <Link href="/login" className="hidden lmd:block bg-[#DE5260] text-white font-bold px-10 py-2 rounded-xl cursor-pointer transition duration-300 ease-in-out hover:bg-[#d73545]">{
-                        language === "fr" ? "Connexion" :
-                        language === "es" ? "Iniciar sesión" :
-                        language === "de" ? "Anmelden" :
-                        language === "it" ? "Accesso" :
-                        language === "ru" ? "Войти" :
-                        "Login"}
-                    </Link>
+                    {isLoggedIn === true ? (
+                        <button onClick={handleLogout} className="hidden lmd:block bg-[#DE5260] text-white font-bold px-10 py-2 rounded-xl cursor-pointer transition duration-300 ease-in-out hover:bg-[#d73545]">{
+                            language === "fr" ? "Se déconnecter" :
+                            language === "es" ? "Cerrar sesión" :
+                            language === "de" ? "Abmelden" :
+                            language === "it" ? "Disconnettersi" :
+                            language === "ru" ? "Выйти" :
+                            "Logout"}
+                        </button>
+                    ) : isLoggedIn === false && currentPathname !== "/login" ? (
+                        <Link href="/login" className="hidden lmd:block bg-[#DE5260] text-white font-bold px-10 py-2 rounded-xl cursor-pointer transition duration-300 ease-in-out hover:bg-[#d73545]">{
+                            language === "fr" ? "Connexion" :
+                            language === "es" ? "Iniciar sesión" :
+                            language === "de" ? "Anmelden" :
+                            language === "it" ? "Accesso" :
+                            language === "ru" ? "Войти" :
+                            "Login"}
+                        </Link>
+                    ) : (
+                        <Link href="/register" className="hidden lmd:block bg-[#DE5260] text-white font-bold px-10 py-2 rounded-xl cursor-pointer transition duration-300 ease-in-out hover:bg-[#d73545]">{
+                            language === "fr" ? "Inscription" :
+                            language === "es" ? "Registrarse" :
+                            language === "de" ? "Anmelden" :
+                            language === "it" ? "Iscrizione" :
+                            language === "ru" ? "Регистрация" :
+                            "Sign Up"}
+                        </Link>
+                    )}
+                    
 
                     <button className="relative lmd:hidden cursor-pointer w-8 h-8" onClick={handleMenuToggle}>
                         <div className={`absolute left-0 w-full h-0.5 bg-[#DE5260] transition-all duration-300 ease-in-out ${isMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-1"}`}></div>

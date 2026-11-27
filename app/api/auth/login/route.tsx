@@ -97,6 +97,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true }, { status: 200 });   
     } catch (error) {
         // Return a 500 response if an unexpected error occurs during login
-        return NextResponse.json({ message: "Login failed", error }, { status: 500 });
+        return NextResponse.json({ success: false, message: "Login failed", error }, { status: 500 });
     }
 }

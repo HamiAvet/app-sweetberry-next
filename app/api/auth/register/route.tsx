@@ -159,7 +159,7 @@ export async function POST(request: Request) {
                 await setUserSession(data.userId);
 
                 // Return a successful registration response
-                return NextResponse.json({ message: "Registration successful" }, { status: 201 });
+                return NextResponse.json({ success: true, message: "Registration successful" }, { status: 201 });
             }
 
             // Handle specific database errors related to unique constraints
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
                                         "Username already taken";
 
                 // Return a response indicating the registration failed due to a username conflict
-                return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 400 });
+                return NextResponse.json({ success: false, message: "Registration failed", errors: errors }, { status: 400 });
             }
 
             // Handle specific database errors related to unique constraints for the email field
@@ -186,20 +186,20 @@ export async function POST(request: Request) {
                                     language === "ru" ? "Электронная почта уже используется" :
                                     "Email already in use";
                 // Return a response indicating the registration failed due to an email conflict
-                return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 400 });
+                return NextResponse.json({ success: false, message: "Registration failed", errors: errors }, { status: 400 });
             }
 
             // If the error is not related to the primary key constraint, return a generic database error
             if (!result.message.includes("users_pkey")) {
                 // Return a generic database error if the error is not related to the primary key constraint
-                return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 500 });
+                return NextResponse.json({ success: false, message: "Registration failed", errors: errors }, { status: 500 });
             }
         }
 
         // Return a generic error response if all attempts to register the user fail due to inability to generate a unique user ID
-        return NextResponse.json({ message: "Registration failed", errors: errors }, { status: 500 });
+        return NextResponse.json({ success: false, message: "Registration failed", errors: errors }, { status: 500 });
     } catch (error) {
         // Return a 500 response if an unexpected error occurs during registration
-        return NextResponse.json({ message: "Registration failed", error }, { status: 500 });
+        return NextResponse.json({ success: false, message: "Registration failed", error }, { status: 500 });
     }
 }

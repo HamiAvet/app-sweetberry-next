@@ -10,15 +10,15 @@ export async function GET() {
     try {
         // Verify the user session by calling the verifyUserSession function
         const session = await verifyUserSession();
-
+        
         // If no session is found, return a response indicating no session exists
-        if (!session) {
+        if (session === false) {
             // Return a response indicating no session exists
-            return NextResponse.json({ session: null }, { status: 200 });
+            return NextResponse.json({ isLoggedIn: false }, { status: 200 });
         }
 
         // Return a response indicating a valid session exists
-        return NextResponse.json({ session }, { status: 201 });
+        return NextResponse.json({ isLoggedIn: true }, { status: 201 });
     } catch (error) {
         // Log the error for debugging purposes
         return NextResponse.json({ error: "Invalid session" }, { status: 401 });

@@ -25,12 +25,10 @@ export async function encodeUserSession(userId: User["userId"]) {
         .setAudience(audience)
         .setExpirationTime(`${expirationTime}s`)
         .encrypt(secret);
-        
         // Return the encrypted JWT to the caller
         return jwt;
     } catch (error) {
         // Log the error and return it to the caller
-        console.error("Error encoding user session:", error);
         return error;
     }
 }
@@ -62,6 +60,30 @@ export async function decodeUserSession(jwt: string) {
     }
 }
 
+/*async function logKeyExample() {
+    let keyExemple = "641c561f061854123953186c14e59624";
+    console.log("Key example:", keyExemple);
+    console.log("Key example type:", typeof keyExemple);
+
+    let encryptedKey = await encodeUserSession(keyExemple);
+    console.log("Encrypted key:", encryptedKey);
+    console.log("Encrypted key type:", typeof encryptedKey);    
+
+    let decryptedKey = await decodeUserSession(encryptedKey);
+    console.log("Decrypted key:", decryptedKey);
+    console.log("Decrypted key type:", typeof decryptedKey);
+}
+
+logKeyExample().then(() => {
+    console.log("Key example logging completed.");
+}).catch((error) => {
+    console.error("Error in key example logging:", error);
+});*/
+
+
+//let decryptedKey = await decodeUserSession(encryptedKey);
+//console.log("Decrypted key:", decryptedKey);
+
 // Function to set the user session by storing a JWT in a cookie
 export async function setUserSession(userId: User["userId"]) {
     // Attempt to set the user session by encoding the user ID into a JWT and storing it in a cookie
@@ -90,12 +112,14 @@ export async function getUserSession() {
 
         // Get the sessionId cookie value
         const cookieSessionValue = cookieStore.get('sessionId')?.value;
+        //console.log('Cookie session value:', cookieSessionValue);
 
         // If there is no session cookie, return null
         if (!cookieSessionValue) return null;
 
         // Decode the session cookie to extract the user ID
         const extractedUserId = await decodeUserSession(cookieSessionValue);
+        //console.log('Extracted user ID:', extractedUserId);
 
         // If the extracted user ID is not valid, return null
         if (!extractedUserId) return null;
