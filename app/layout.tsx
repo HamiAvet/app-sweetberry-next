@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 // Import custom fonts from Google Fonts via Next.js
 import { Inter, Cormorant_Garamond, DM_Serif_Display } from "next/font/google";
 
+import SessionProvider from "@/app/sessionProvider";
+
 // Import global CSS styles
 import "@/app/globals.css";
 
@@ -42,7 +44,11 @@ export default function RootLayout({
   // Additional logic for the root layout can be added here
   return (
     <html lang="en" className={`${inter.variable} ${cormorantGaramond.variable} ${dmSerifDisplay.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SessionProvider>
+          {children}
+        </SessionProvider>
+      </body>
     </html>
   );
 }

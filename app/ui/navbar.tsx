@@ -1,9 +1,8 @@
 "use client";
 
-// React imports components
+// Import Next components for routing and images
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect } from "react";
 
 // Import the current pathname from Next.js navigation
 import { usePathname } from "next/navigation";
@@ -12,10 +11,13 @@ import { usePathname } from "next/navigation";
 import { Heart } from "lucide-react";
 
 // Import custom types
-import { NavbarProps } from "@/app/type/props";
+import type { NavbarProps } from "@/app/type/props";
 
 // React imports hooks
-import { useState } from "react";
+import { useState, useContext } from "react";
+
+// Import the session context to access user session information
+import { SessionContext } from "@/app/sessionProvider";
 
 // Import custom hooks
 import useLanguage from "@/app/hooks/useLanguage";
@@ -67,11 +69,14 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
     // Get the current pathname to determine active link
     const currentPathname = usePathname();
 
+    const currentSession = useContext(SessionContext);
+    if (!currentSession) throw new Error("Session context is not available");
+
     // Verify if there is an active user session
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const { isLoggedIn, setIsLoggedIn, isChecked, setIsChecked } = currentSession;
 
     // Effect to check the user's session status on component mount
-    useEffect(() => {
+    /*useEffect(() => {
         // Fetch the session status from the sessionProvider API
         const fetchSessionStatus = async () => {
             // Fetch the session status from the API and update the state accordingly
@@ -92,7 +97,7 @@ export default function Navbar({isMenuOpen, menuToggleCallback }: NavbarProps) {
 
         // Call the function to fetch the session status immediately after defining it
         fetchSessionStatus();
-    }, []);
+    }, [isLoggedIn]);*/
 
     // Function to toggle the menu open/closed
     const handleMenuToggle = () => menuToggleCallback?.(!isMenuOpen);

@@ -17,7 +17,9 @@ export default function Home() {
   // Additional logic for the home page can be added here
   return (
     <>
-      <Navbar />
+      <Navbar isMenuOpen={false} menuToggleCallback={function (isMenuOpen: boolean): void {
+        throw new Error("Function not implemented.");
+      } } />
       <main className="flex flex-col min-h-screen items-center justify-start bg-[#FCE9EA]">
         <header className="flex flex-col-reverse items-center justify-center gap-8 w-full md:flex-row md:items-stretch md:gap-0">
           <div className="flex flex-col items-center justify-center gap-4 w-full xs:w-1/2 px-4 pt-0 pb-8 md:pt-8 md:h-screen h-1/2">

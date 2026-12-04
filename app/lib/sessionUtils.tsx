@@ -139,6 +139,7 @@ export async function verifyUserSession() {
     try {
         // Get the current user session
         const session = await getUserSession();
+        console.log('Current session:', session);
 
         // If there is no session, return false
         if (!session) return false;
