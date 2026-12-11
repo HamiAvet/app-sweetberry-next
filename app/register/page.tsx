@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 // Import React hooks
 import { useState } from "react";
 
@@ -11,6 +13,7 @@ import useLanguage from "@/app/hooks/useLanguage";
 
 // Import UI components
 import Navbar from "@/app/ui/navbar";
+import LoadingScreen from "@/app/ui/loadingScreen";
 
 // Import icons from lucide-react
 import { UserRound, Mail, Lock, MoveRight, Eye, EyeClosed, CircleAlert } from "lucide-react";
@@ -117,6 +120,12 @@ export default function Register() {
             console.error("Error submitting form:", error);
         }
     };
+
+    // Show loading screen if language is not yet loaded
+    if (!language) {
+        // Return early with the loading screen while the language is being determined
+        return <LoadingScreen visible={true} />;
+    }
 
     // Render the registration page UI
     return (
@@ -489,16 +498,24 @@ export default function Register() {
                             </div>
                         </div>
                     </div>
-                    <div className="relative md:w-[55%] md:h-auto w-full h-80 bg-[url(/images/background.png)] bg-cover bg-center">
+                    <div className="relative md:w-[55%] md:h-auto w-full h-80">
+                        <Image
+                            src="/images/background.png"
+                            alt=""
+                            fill
+                            sizes="(min-width: 768px) 60vw, 100vw"
+                            preload
+                            className="object-cover object-center"
+                          />
                         <div
-                            aria-hidden="true"
-                            className="
-                                pointer-events-none absolute bottom-0 left-0 h-12 w-full
-                                bg-linear-to-b from-transparent to-[#FCE9EA]
-
-                                md:inset-y-0 md:-left-px md:h-full md:w-30
-                                md:bg-linear-to-r md:from-[#FCE9EA] md:from-10% md:to-transparent
-                            "
+                          aria-hidden="true"
+                          className="
+                            pointer-events-none absolute bottom-0 left-0 h-12 w-full
+                            bg-linear-to-b from-transparent to-[#FCE9EA]
+                    
+                            md:inset-y-0 md:-left-px md:h-full md:w-30
+                            md:bg-linear-to-r md:from-[#FCE9EA] md:from-10% md:to-transparent
+                          "
                         />
                     </div>
                 </header>

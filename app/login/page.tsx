@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 // Import React hooks and session context
 import { useState, useContext } from "react";
 
@@ -11,6 +13,7 @@ import useLanguage from "@/app/hooks/useLanguage";
 
 // Import UI components
 import Navbar from "@/app/ui/navbar";
+import LoadingScreen from "@/app/ui/loadingScreen";
 
 // Import icons from lucide-react
 import { UserRound, Lock, MoveRight, Eye, EyeClosed, CircleAlert } from "lucide-react";
@@ -48,54 +51,64 @@ export default function Login() {
     
     // Handler for form submission
     const handleFormSubmit = async (event: React.SubmitEvent) => {
-        // Prevent the default form submission behavior
-        event.preventDefault();
+        try {
+            // Prevent the default form submission behavior
+            event.preventDefault();
 
-        // Reset errors before submitting the form
-        setErrors({
-            usernameError: "",
-            passwordError: ""
-        });
+            // Reset errors before submitting the form
+            setErrors({
+                usernameError: "",
+                passwordError: ""
+            });
 
-        // Get form data
-        const formData = new FormData(event.currentTarget as HTMLFormElement);
+            // Get form data
+            const formData = new FormData(event.currentTarget as HTMLFormElement);
 
-        // Append the user's language preference to the form data
-        formData.append('language', language || 'en');
-        
-        // Convert form data to JSON
-        const data = Object.fromEntries(formData);
+            // Append the user's language preference to the form data
+            formData.append('language', language || 'en');
+            
+            // Convert form data to JSON
+            const data = Object.fromEntries(formData);
 
-        // Convert the form data object to a JSON string
-        const JSONData = JSON.stringify(data);
+            // Convert the form data object to a JSON string
+            const JSONData = JSON.stringify(data);
 
-        // Send the JSON data to the server via a POST request
-        const response = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSONData
-        });
+            // Send the JSON data to the server via a POST request
+            const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSONData
+            });
 
-        // Parse the JSON response from the server
-        const result = await response.json();
+            // Parse the JSON response from the server
+            const result = await response.json();
 
-        // Check if the login was successful based on the response status
-        if (response.status === 200 || response.ok) {
-            // Handle successful login
-            setIsLoggedIn(true);
-        } else {
-            // Handle failed login
-            if (result.error) {
-                // Set the form errors based on the server response
-                setErrors({
-                    usernameError: result.error.usernameError || "",
-                    passwordError: result.error.passwordError || ""
-                });
+            // Check if the login was successful based on the response status
+            if (response.status === 200 || response.ok) {
+                // Handle successful login
+                setIsLoggedIn(true);
+            } else {
+                // Handle failed login
+                if (result.error) {
+                    // Set the form errors based on the server response
+                    setErrors({
+                        usernameError: result.error.usernameError || "",
+                        passwordError: result.error.passwordError || ""
+                    });
+                }
             }
+        } catch (error) {
+            console.error("An error occurred during form submission:", error);
         }
     };
+
+    // Show loading screen if language is not yet loaded
+    if (!language) {
+        // Return early with the loading screen while the language is being determined
+        return <LoadingScreen visible={true} />;
+    }
 
     // Render the login page UI
     return (
@@ -290,16 +303,24 @@ export default function Login() {
                             </div>
                         </div>
                     </div>
-                    <div className="relative md:w-[55%] md:h-auto w-full h-80 bg-[url(/images/background.png)] bg-cover bg-center">
+                    <div className="relative md:w-[55%] md:h-auto w-full h-80">
+                        <Image
+                            src="/images/background.png"
+                            alt=""
+                            fill
+                            sizes="(min-width: 768px) 60vw, 100vw"
+                            preload
+                            className="object-cover object-center"
+                          />
                         <div
-                            aria-hidden="true"
-                            className="
-                                pointer-events-none absolute bottom-0 left-0 h-12 w-full
-                                bg-linear-to-b from-transparent to-[#FCE9EA]
-
-                                md:inset-y-0 md:-left-px md:h-full md:w-30
-                                md:bg-linear-to-r md:from-[#FCE9EA] md:from-10% md:to-transparent
-                            "
+                          aria-hidden="true"
+                          className="
+                            pointer-events-none absolute bottom-0 left-0 h-12 w-full
+                            bg-linear-to-b from-transparent to-[#FCE9EA]
+                    
+                            md:inset-y-0 md:-left-px md:h-full md:w-30
+                            md:bg-linear-to-r md:from-[#FCE9EA] md:from-10% md:to-transparent
+                          "
                         />
                     </div>
                 </header>

@@ -1,5 +1,8 @@
 "use client";
 
+// Import Next.js Image component
+import Image from "next/image";
+
 // Import custom UI components
 import Navbar from "./ui/navbar";
 
@@ -8,11 +11,18 @@ import { ChevronDown } from "lucide-react";
 
 // Import custom hooks
 import useLanguage from "./hooks/useLanguage";
+import LoadingScreen from "@/app/ui/loadingScreen";
 
 // Home page component for the Sweetberry application
 export default function Home() {
   // Get the current language from the custom hook
   const language = useLanguage();
+
+  // Show loading screen if language is not yet determined
+  if (!language) {
+    // Render the loading screen while the language is being determined
+    return <LoadingScreen visible={true} />;
+  }
   
   // Additional logic for the home page can be added here
   return (
@@ -50,7 +60,15 @@ export default function Home() {
               <ChevronDown className="text-[#0B0001]" size={20} strokeWidth={0.75} />
             </button>
           </div>
-          <div className="relative md:w-[60%] md:h-auto w-full h-80 bg-[url(/images/background.png)] bg-cover bg-center">
+          <div className="relative md:w-[55%] md:h-auto w-full h-80">
+              <Image
+                src="/images/background.png"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 60vw, 100vw"
+                preload
+                className="object-cover object-center"
+              />
             <div
               aria-hidden="true"
               className="

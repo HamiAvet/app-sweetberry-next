@@ -13,20 +13,20 @@ import "@/app/globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  preload: false,
+  preload: true,
 });
 
 const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-cormorant-garamond",
   subsets: ["latin"],
-  preload: false,
+  preload: true,
 });
 
 const dmSerifDisplay = DM_Serif_Display({
   variable: "--font-dm-serif-display",
   subsets: ["latin"],
   weight: "400",
-  preload: false,
+  preload: true,
 });
 
 // Define metadata for the application
