@@ -1,7 +1,7 @@
 "use client";
 
-// Import React hooks
-import { useState } from "react";
+// Import React hooks and session context
+import { useState, useContext } from "react";
 
 // Import types for login errors
 import type { LoginErrors } from "@/app/type/errors";
@@ -15,11 +15,20 @@ import Navbar from "@/app/ui/navbar";
 // Import icons from lucide-react
 import { UserRound, Lock, MoveRight, Eye, EyeClosed, CircleAlert } from "lucide-react";
 
+// Import session context
+import { SessionContext } from "../sessionProvider";
+
 
 // Login page component
 export default function Login() {
     // Get the current language from the custom hook
     const language = useLanguage();
+
+    // Get the current session context
+    const currentSession = useContext(SessionContext);
+    if (!currentSession) throw new Error("Session context is not available");
+
+    const { isLoggedIn, setIsLoggedIn, isChecked, setIsChecked } = currentSession;
 
     // State to track whether the menu is open or closed
     const [isNavbarMenuOpen, setIsNavbarMenuOpen] = useState(false);
@@ -75,7 +84,7 @@ export default function Login() {
         // Check if the login was successful based on the response status
         if (response.status === 200 || response.ok) {
             // Handle successful login
-            console.log("Login successful");
+            setIsLoggedIn(true);
         } else {
             // Handle failed login
             if (result.error) {

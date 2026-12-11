@@ -34,18 +34,18 @@ export default function SessionProvider({ children }: { children: React.ReactNod
                     // User is not logged in, update the state accordingly
                     setIsLoggedIn(false);
                 }
-
-                // Mark that the session check has been completed
-                setIsChecked(true);
             } catch (error) {
                 // Log any errors encountered while fetching the session status
                 console.error(error);
+            } finally {
+                // Mark that the session check has been completed even if an error occurred
+                setIsChecked(true);
             }
         };
 
         // Call the function to fetch the session status immediately after defining it
         fetchSessionStatus();
-    }, [/* Maybe it needs some dependencies like currentPath or isLoggedIn. */]);
+    }, [currentPath]/* Maybe it needs some dependencies like currentPath or isLoggedIn. */);
 
     // Render the children after the session check has been completed
     return (
